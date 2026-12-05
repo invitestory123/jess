@@ -86,28 +86,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- 1. Floating Sky Lanterns Engine ---
+  // --- 1. Staggered Floating Sky Lanterns Engine ---
   function initFloatingLanterns() {
     if (!lanternsContainer) return;
 
     lanternsContainer.innerHTML = '';
-    const lanternCount = 20;
+    const lanternCount = 24;
     const depthTiers = ['depth-far', 'depth-far', 'depth-mid', 'depth-mid', 'depth-near'];
 
     for (let i = 0; i < lanternCount; i++) {
       const lantern = document.createElement('div');
       const depthClass = depthTiers[Math.floor(Math.random() * depthTiers.length)];
-      lantern.className = `lantern-item ${depthClass}`;
+      lantern.className = `sky-lantern-item ${depthClass}`;
 
-      const leftPos = (Math.random() * 88 + 6).toFixed(1);
-      const duration = (Math.random() * 10 + 12).toFixed(1);
-      const delay = (Math.random() * 12).toFixed(1);
-      const swayX = (Math.random() * 18 + 6).toFixed(0);
+      const leftPos = ((i / lanternCount) * 86 + 5 + (Math.random() * 6 - 3)).toFixed(1);
+      const riseDuration = (4.4 + Math.random() * 2.4).toFixed(2);
+      // Stagger launch across multiple graceful waves (0.0s to 3.8s)
+      const riseDelay = ((i * 0.14) + Math.random() * 0.45).toFixed(2);
+      const swayX = ((Math.random() > 0.5 ? 1 : -1) * (Math.random() * 16 + 8)).toFixed(0);
       const rotDeg = (Math.random() * 6 - 3).toFixed(1);
 
       lantern.style.left = `${leftPos}%`;
-      lantern.style.animationDuration = `${duration}s`;
-      lantern.style.animationDelay = `${delay}s`;
+      lantern.style.setProperty('--rise-duration', `${riseDuration}s`);
+      lantern.style.setProperty('--rise-delay', `${riseDelay}s`);
       lantern.style.setProperty('--sway-x', `${swayX}px`);
       lantern.style.setProperty('--rot-deg', `${rotDeg}deg`);
 
@@ -607,9 +608,14 @@ document.addEventListener('DOMContentLoaded', () => {
       tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
 
-    // Update Cards
+    // Update Cards and restart bespoke entrance motion on active card
     chapterCards.forEach((card, idx) => {
-      card.classList.toggle('active', idx === currentChapterIndex);
+      const isActive = idx === currentChapterIndex;
+      card.classList.remove('active');
+      if (isActive) {
+        void card.offsetWidth;
+        card.classList.add('active');
+      }
     });
 
     // Update Dots
@@ -670,72 +676,148 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- 12. Live Countdown Timer Engine (May 7, 2027 Hotel Polaris) ---
+  // --- 12. Live Countdown Timer Engine (May 7, 2027 at 6:00 PM MDT) ---
   const cdDays = document.getElementById('cdDays');
   const cdHours = document.getElementById('cdHours');
   const cdMins = document.getElementById('cdMins');
   const cdSecs = document.getElementById('cdSecs');
   
-  // Wedding Date Target: May 7, 2027 at 18:00 (6:00 PM) MST (UTC-6)
-  const targetWeddingDate = new Date('2027-05-07T18:00:00-06:00').getTime();
+  // May 7, 2027 18:00:00 MDT (UTC-6) === May 8, 2027 00:00:00 UTC
+  const targetWeddingDate = Date.UTC(2027, 4, 8, 0, 0, 0);
 
   function updateCountdown() {
     if (!cdDays || !cdHours || !cdMins || !cdSecs) return;
     
-    const now = new Date().getTime();
+    const now = Date.now();
     const distance = targetWeddingDate - now;
     
     if (distance <= 0) {
-      cdDays.innerText = '00';
-      cdHours.innerText = '00';
-      cdMins.innerText = '00';
-      cdSecs.innerText = '00';
+      cdDays.textContent = '00';
+      cdHours.textContent = '00';
+      cdMins.textContent = '00';
+      cdSecs.textContent = '00';
       return;
     }
     
-    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    const days = Math.floor(distance / 86400000);
+    const hours = Math.floor((distance % 86400000) / 3600000);
+    const minutes = Math.floor((distance % 3600000) / 60000);
+    const seconds = Math.floor((distance % 60000) / 1000);
     
-    cdDays.innerText = days < 10 ? '0' + days : days;
-    cdHours.innerText = hours < 10 ? '0' + hours : hours;
-    cdMins.innerText = minutes < 10 ? '0' + minutes : minutes;
-    cdSecs.innerText = seconds < 10 ? '0' + seconds : seconds;
+    cdDays.textContent = String(days).padStart(2, '0');
+    cdHours.textContent = String(hours).padStart(2, '0');
+    cdMins.textContent = String(minutes).padStart(2, '0');
+    cdSecs.textContent = String(seconds).padStart(2, '0');
   }
 
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  // --- Add to Calendar Engine (.ics download & Google Calendar link) ---
-  function handleAddToCalendar() {
-    const title = encodeURIComponent("Jessica & Dwij's Wedding Celebrations");
-    const details = encodeURIComponent("Together with their families, Jessica & Dwij invite you to celebrate their wedding.\nSangeet: Friday May 7th, 6:00 PM\nWedding Ceremony: Saturday May 8th, 9:30 AM\nReception: Saturday May 8th, 6:00 PM\nVenue: Hotel Polaris, Colorado Springs, CO.");
-    const location = encodeURIComponent("Hotel Polaris, 8989 North Gate Blvd, Colorado Springs, CO 80921");
-    const dates = "20270507T180000/20270509T000000";
-    
-    const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
+  // --- Add to Calendar Engine (3-Event MDT .ics + Google Calendar Options) ---
+  const calendarModal = document.getElementById('calendarModal');
+  const closeCalendarModal = document.getElementById('closeCalendarModal');
+  const downloadIcsAllBtn = document.getElementById('downloadIcsAllBtn');
 
-    // Downloadable .ics file for Apple / Outlook
-    const icsContent = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//InviteStory//Jessica and Dwij Wedding//EN",
-      "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH",
-      "BEGIN:VEVENT",
-      `UID:${Date.now()}@jessica-dwij-wedding`,
-      "DTSTAMP:20261103T000000Z",
-      "DTSTART:20270507T180000",
-      "DTEND:20270509T000000",
-      "SUMMARY:Jessica & Dwij Wedding Celebrations",
-      "DESCRIPTION:Wedding celebrations of Jessica & Dwij across May 7 & 8, 2027 at Hotel Polaris, Colorado Springs, CO.",
-      "LOCATION:Hotel Polaris, 8989 North Gate Blvd, Colorado Springs, CO 80921",
-      "STATUS:CONFIRMED",
-      "END:VEVENT",
-      "END:VCALENDAR"
-    ].join("\r\n");
+  const HOTEL_POLARIS_ADDRESS = 'Hotel Polaris, 8989 North Gate Blvd, Colorado Springs, CO 80921';
+  const WEDDING_EVENTS = [
+    {
+      id: 'sangeet',
+      gcalElId: 'gcalSangeet',
+      summary: 'Sangeet - Jessica & Dwij Wedding',
+      description: 'Sagar, Vanessa, & Pratik invite you to share an evening of music and dancing in honor of Jessica & Dwij. Hotel Polaris - Generations Ballroom.',
+      location: `Hotel Polaris - Generations Ballroom, 8989 North Gate Blvd, Colorado Springs, CO 80921`,
+      startLocal: '20270507T180000',
+      endLocal: '20270507T230000'
+    },
+    {
+      id: 'ceremony',
+      gcalElId: 'gcalCeremony',
+      summary: 'Wedding Ceremony - Jessica & Dwij',
+      description: 'Jaan Aangman 9:30 AM MDT | Hast Melap 10:00 AM MDT. Bhadresh & Bhavna Patel invite you to celebrate the wedding ceremony of Jessica & Dwij. Hotel Polaris - Eagles Peak Event Lawn.',
+      location: `Hotel Polaris - Eagles Peak Event Lawn, 8989 North Gate Blvd, Colorado Springs, CO 80921`,
+      startLocal: '20270508T093000',
+      endLocal: '20270508T133000'
+    },
+    {
+      id: 'reception',
+      gcalElId: 'gcalReception',
+      summary: 'Reception - Jessica & Dwij Wedding',
+      description: 'Cocktail Hour 6:00 PM MDT | Reception 7:00 PM MDT. Bhadresh & Bhavna Patel and Dilip & Urmi Patel invite you to dinner and dancing. Hotel Polaris - Generations Ballroom.',
+      location: `Hotel Polaris - Generations Ballroom, 8989 North Gate Blvd, Colorado Springs, CO 80921`,
+      startLocal: '20270508T180000',
+      endLocal: '20270508T235500'
+    }
+  ];
 
+  // Populate Google Calendar deep links in MDT (ctz=America/Denver)
+  WEDDING_EVENTS.forEach((ev) => {
+    const linkEl = document.getElementById(ev.gcalElId);
+    if (!linkEl) return;
+    const url =
+      `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+      `&text=${encodeURIComponent(ev.summary)}` +
+      `&dates=${ev.startLocal}/${ev.endLocal}` +
+      `&ctz=America/Denver` +
+      `&details=${encodeURIComponent(ev.description)}` +
+      `&location=${encodeURIComponent(ev.location)}`;
+    linkEl.href = url;
+  });
+
+  function formatUtcTimestamp() {
+    return new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  }
+
+  function escapeIcsText(val) {
+    return val.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  }
+
+  function downloadWeddingIcs() {
+    const dtstamp = formatUtcTimestamp();
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//InviteStory//Jessica and Dwij Wedding//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:Jessica & Dwij Wedding',
+      'X-WR-TIMEZONE:America/Denver',
+      'BEGIN:VTIMEZONE',
+      'TZID:America/Denver',
+      'X-LIC-LOCATION:America/Denver',
+      'BEGIN:DAYLIGHT',
+      'TZOFFSETFROM:-0700',
+      'TZOFFSETTO:-0600',
+      'TZNAME:MDT',
+      'DTSTART:19700308T020000',
+      'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU',
+      'END:DAYLIGHT',
+      'BEGIN:STANDARD',
+      'TZOFFSETFROM:-0600',
+      'TZOFFSETTO:-0700',
+      'TZNAME:MST',
+      'DTSTART:19701101T020000',
+      'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU',
+      'END:STANDARD',
+      'END:VTIMEZONE'
+    ];
+
+    WEDDING_EVENTS.forEach((ev) => {
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${ev.id}-2027@jessica-dwij-wedding`,
+        `DTSTAMP:${dtstamp}`,
+        `DTSTART;TZID=America/Denver:${ev.startLocal}`,
+        `DTEND;TZID=America/Denver:${ev.endLocal}`,
+        `SUMMARY:${escapeIcsText(ev.summary)}`,
+        `DESCRIPTION:${escapeIcsText(ev.description)}`,
+        `LOCATION:${escapeIcsText(ev.location)}`,
+        'STATUS:CONFIRMED',
+        'END:VEVENT'
+      );
+    });
+
+    lines.push('END:VCALENDAR');
+    const icsContent = lines.join('\r\n') + '\r\n';
     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const downloadLink = document.createElement('a');
@@ -745,12 +827,34 @@ document.addEventListener('DOMContentLoaded', () => {
     downloadLink.click();
     document.body.removeChild(downloadLink);
     URL.revokeObjectURL(url);
+  }
 
-    // Also open Google Calendar in new tab
-    window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
+  function openCalendarModal() {
+    if (calendarModal) {
+      calendarModal.classList.remove('hidden');
+    } else {
+      downloadWeddingIcs();
+    }
+  }
+
+  function hideCalendarModal() {
+    if (calendarModal) {
+      calendarModal.classList.add('hidden');
+    }
   }
 
   if (addToCalendarBtn) {
-    addToCalendarBtn.addEventListener('click', handleAddToCalendar);
+    addToCalendarBtn.addEventListener('click', openCalendarModal);
+  }
+  if (closeCalendarModal) {
+    closeCalendarModal.addEventListener('click', hideCalendarModal);
+  }
+  if (calendarModal) {
+    calendarModal.addEventListener('click', (e) => {
+      if (e.target === calendarModal) hideCalendarModal();
+    });
+  }
+  if (downloadIcsAllBtn) {
+    downloadIcsAllBtn.addEventListener('click', downloadWeddingIcs);
   }
 });

@@ -317,16 +317,14 @@ html, body {
   overflow: hidden;
 }
 
-.lantern-item {
+.sky-lantern-item {
   position: absolute;
-  bottom: -90px;
+  bottom: -95px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation-name: lanternFloatingGentle;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .lantern-paper {
@@ -357,36 +355,42 @@ html, body {
   background: linear-gradient(180deg, #E5C158 0%, transparent 100%);
 }
 
-.depth-far { transform: scale(0.55); opacity: 0.55; }
-.depth-mid { transform: scale(0.85); opacity: 0.85; }
-.depth-near { transform: scale(1.15); opacity: 1; }
-
-@keyframes lanternFloatingGentle {
-  0% { transform: translateY(0) translateX(0) rotate(0deg); }
-  50% { transform: translateY(-40px) translateX(var(--sway-x)) rotate(var(--rot-deg)); }
-  100% { transform: translateY(-80px) translateX(0) rotate(0deg); }
-}
+.sky-lantern-item.depth-far { --l-scale: 0.58; --l-alpha: 0.62; }
+.sky-lantern-item.depth-mid { --l-scale: 0.86; --l-alpha: 0.88; }
+.sky-lantern-item.depth-near { --l-scale: 1.15; --l-alpha: 1; }
 
 @keyframes flameFlicker {
   0% { transform: translateX(-50%) scale(0.92); opacity: 0.85; }
   100% { transform: translateX(-50%) scale(1.08); opacity: 1; }
 }
 
-/* LANTERNS SLOWLY RISE UP THE SCREEN DURING OPENING ANIMATION */
-.floating-lanterns-container.rising .lantern-item {
-  animation: lanternsAscend 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+/* LANTERNS RISE IN STAGGERED WAVES DURING DOOR OPENING */
+.floating-lanterns-container.rising .sky-lantern-item {
+  animation-name: lanternsAscendStaggered;
+  animation-duration: var(--rise-duration, 5.2s);
+  animation-delay: var(--rise-delay, 0s);
+  animation-timing-function: cubic-bezier(0.22, 0.72, 0.36, 1);
+  animation-fill-mode: both;
 }
 
-@keyframes lanternsAscend {
+@keyframes lanternsAscendStaggered {
   0% {
-    transform: translateY(0) scale(0.9);
-    opacity: 0.85;
+    transform: translateY(0) translateX(0) scale(var(--l-scale, 0.9)) rotate(0deg);
+    opacity: 0;
   }
-  70% {
-    opacity: 1;
+  12% {
+    opacity: var(--l-alpha, 0.9);
+  }
+  45% {
+    transform: translateY(-48vh) translateX(var(--sway-x, 10px)) scale(calc(var(--l-scale, 0.9) * 1.05)) rotate(var(--rot-deg, 2deg));
+    opacity: var(--l-alpha, 0.95);
+  }
+  80% {
+    transform: translateY(-88vh) translateX(calc(var(--sway-x, 10px) * -0.7)) scale(calc(var(--l-scale, 0.9) * 1.1)) rotate(calc(var(--rot-deg, 2deg) * -0.8));
+    opacity: 0.75;
   }
   100% {
-    transform: translateY(-120vh) scale(1.2);
+    transform: translateY(-122vh) translateX(calc(var(--sway-x, 10px) * 0.4)) scale(calc(var(--l-scale, 0.9) * 1.15)) rotate(0deg);
     opacity: 0;
   }
 }
@@ -1013,17 +1017,31 @@ html, body {
   transform: translateY(0) scale(1);
 }
 
-/* Bespoke subtle backgrounds for each card */
+/* Bespoke deep emerald-and-gold backgrounds for each card */
 .card-sangeet {
-  background: radial-gradient(circle at 50% 15%, rgba(20, 35, 45, 0.9) 0%, rgba(5, 18, 15, 0.92) 100%);
+  background: radial-gradient(circle at 50% 18%, rgba(16, 48, 38, 0.94) 0%, rgba(4, 18, 13, 0.96) 100%);
+}
+
+.card-sangeet .chapter-card-inner {
+  padding-top: 96px;
 }
 
 .card-ceremony {
-  background: radial-gradient(circle at 50% 15%, rgba(38, 18, 28, 0.9) 0%, rgba(6, 20, 15, 0.92) 100%);
+  background: radial-gradient(circle at 50% 18%, rgba(18, 52, 38, 0.93) 0%, rgba(4, 18, 13, 0.96) 100%);
+}
+
+.card-ceremony .chapter-card-inner {
+  padding-top: 24px;
+  padding-left: 22px;
+  padding-right: 22px;
 }
 
 .card-reception {
-  background: radial-gradient(circle at 50% 15%, rgba(42, 32, 12, 0.9) 0%, rgba(6, 20, 15, 0.92) 100%);
+  background: linear-gradient(180deg, #020806 0%, #051c13 55%, #020a07 100%);
+}
+
+.card-reception .chapter-card-inner {
+  padding-top: 94px;
 }
 
 .chapter-card-inner {
@@ -1174,78 +1192,124 @@ html, body {
   overflow: hidden;
 }
 
-/* 8. Sangeet: Colorful Hanging Moroccan Lanterns Swaying Gently */
-.hanging-lanterns-flank {
+/* 8. Sangeet: 5 Jewel-Toned Moroccan Lanterns Hanging at Varying Heights */
+.moroccan-filigree-aura {
   position: absolute;
-  top: 0;
-  display: flex;
-  gap: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(28px);
+  animation: auraFiligreePulse 4.5s ease-in-out infinite alternate;
 }
 
-.flank-left { left: 10px; }
-.flank-right { right: 10px; }
+.aura-ruby {
+  top: 25px;
+  left: 6%;
+  width: 90px;
+  height: 90px;
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.25) 0%, transparent 70%);
+}
 
-.lantern-item {
+.aura-amber {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 90px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, transparent 70%);
+  animation-delay: -1.5s;
+}
+
+.aura-amethyst {
+  top: 28px;
+  right: 8%;
+  width: 90px;
+  height: 90px;
+  background: radial-gradient(circle, rgba(147, 51, 234, 0.24) 0%, transparent 70%);
+  animation-delay: -2.8s;
+}
+
+@keyframes auraFiligreePulse {
+  0% { opacity: 0.45; transform: scale(0.92); }
+  100% { opacity: 0.9; transform: scale(1.1); }
+}
+
+.sangeet-lantern-cluster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.sangeet-lantern-unit {
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: lanternSwayGentle 3.5s ease-in-out infinite alternate;
   transform-origin: top center;
+  animation: moroccanPendulum 4.6s ease-in-out infinite alternate;
 }
 
-.flank-right .lantern-item {
-  animation-duration: 4.2s;
-  animation-delay: -1.2s;
+.l-ruby { animation-duration: 5.2s; animation-delay: -0.4s; }
+.l-sapphire { animation-duration: 4.3s; animation-delay: -1.7s; }
+.l-amber { animation-duration: 4.9s; animation-delay: -0.9s; }
+.l-amethyst { animation-duration: 4.5s; animation-delay: -2.3s; }
+.l-emerald { animation-duration: 5.4s; animation-delay: -1.2s; }
+
+@keyframes moroccanPendulum {
+  0% { transform: rotate(-4deg); }
+  100% { transform: rotate(4deg); }
 }
 
-@keyframes lanternSwayGentle {
-  0% { transform: rotate(-5deg); }
-  100% { transform: rotate(5deg); }
+.sangeet-gold-chain {
+  width: 1.5px;
+  background: repeating-linear-gradient(180deg, #E5C158 0, #E5C158 3px, transparent 3px, transparent 5px);
 }
 
-.lantern-chain {
-  width: 1px;
-  height: 38px;
-  background: linear-gradient(180deg, rgba(229, 193, 88, 0.8), rgba(229, 193, 88, 0.3));
-}
-
-.chain-short {
-  height: 22px;
-}
+.h-long { height: 34px; }
+.h-long-alt { height: 30px; }
+.h-mid { height: 22px; }
+.h-mid-alt { height: 25px; }
+.h-short { height: 10px; }
 
 .moroccan-lantern-svg-wrap {
   position: relative;
 }
 
 .moroccan-lantern-vector {
-  width: 32px;
-  height: 48px;
-  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.7));
+  width: 34px;
+  height: 54px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
+}
+
+.moroccan-lantern-vector.small {
+  width: 28px;
+  height: 46px;
 }
 
 .lantern-warm-flare {
   position: absolute;
-  top: 50%;
+  top: 48%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 230, 150, 0.7) 0%, transparent 70%);
-  animation: flareBreathe 2.4s ease-in-out infinite alternate;
+  animation: flareBreathe 2.1s ease-in-out infinite alternate;
 }
 
-.cyan-glow {
-  background: radial-gradient(circle, rgba(129, 212, 250, 0.7) 0%, transparent 70%);
-}
-
-.magenta-glow {
-  background: radial-gradient(circle, rgba(244, 143, 177, 0.7) 0%, transparent 70%);
-}
+.ruby-glow { background: radial-gradient(circle, rgba(251, 113, 133, 0.75) 0%, transparent 72%); }
+.sapphire-glow { background: radial-gradient(circle, rgba(96, 165, 250, 0.75) 0%, transparent 72%); animation-delay: -0.6s; }
+.amber-glow { background: radial-gradient(circle, rgba(252, 211, 77, 0.85) 0%, transparent 72%); animation-delay: -1.2s; }
+.amethyst-glow { background: radial-gradient(circle, rgba(192, 132, 252, 0.75) 0%, transparent 72%); animation-delay: -0.9s; }
+.emerald-glow { background: radial-gradient(circle, rgba(52, 211, 153, 0.78) 0%, transparent 72%); animation-delay: -1.5s; }
 
 @keyframes flareBreathe {
-  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.6; }
-  100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.55; }
+  100% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; }
 }
 
 /* Gentle Rising Golden Embers */
@@ -1262,12 +1326,13 @@ html, body {
   border-radius: 50%;
   background: #FFE57F;
   box-shadow: 0 0 6px #FFD54F;
-  animation: emberRise 4s linear infinite;
+  animation: emberRise 4.6s linear infinite;
 }
 
-.em1 { left: 25%; animation-delay: 0s; }
-.em2 { left: 60%; animation-delay: 1.5s; }
-.em3 { left: 80%; animation-delay: 2.8s; }
+.em1 { left: 18%; animation-delay: 0s; }
+.em2 { left: 45%; animation-delay: 1.4s; }
+.em3 { left: 72%; animation-delay: 2.6s; }
+.em4 { left: 88%; animation-delay: 3.5s; }
 
 @keyframes emberRise {
   0% { transform: translateY(0); opacity: 0; }
@@ -1276,42 +1341,116 @@ html, body {
   100% { transform: translateY(-350px); opacity: 0; }
 }
 
-/* 9. Wedding Ceremony: Pink & White Flowers Wrapping Down Sides */
-.wrapping-flowers-vines {
+/* 9. Wedding Ceremony: Creeping Floral Vines & Organic Blooms Over Gold Trellis */
+.ceremony-gold-trellis {
   position: absolute;
-  top: -20px;
-  width: 80px;
-  height: 120%;
-  pointer-events: none;
-}
-
-.vine-flank-left {
-  left: -20px;
-  animation: flowerFloatDownLeft 7s ease-in-out infinite alternate;
-}
-
-.vine-flank-right {
-  right: -20px;
-  transform: scaleX(-1);
-  animation: flowerFloatDownRight 7s ease-in-out infinite alternate;
-}
-
-.flowing-floral-img {
+  inset: 0;
   width: 100%;
-  height: auto;
-  opacity: 0.45;
-  mix-blend-mode: screen;
-  margin-bottom: -40px;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.85;
 }
 
-@keyframes flowerFloatDownLeft {
-  0% { transform: translateY(0) rotate(-2deg); }
-  100% { transform: translateY(22px) rotate(2deg); }
+.creeping-vine {
+  position: absolute;
+  top: 0;
+  width: 92px;
+  height: 100%;
+  pointer-events: none;
+  animation: gentleVineBreeze 6s ease-in-out infinite alternate;
 }
 
-@keyframes flowerFloatDownRight {
-  0% { transform: scaleX(-1) translateY(0) rotate(-2deg); }
-  100% { transform: scaleX(-1) translateY(22px) rotate(2deg); }
+.vine-left {
+  left: -6px;
+  transform-origin: top left;
+}
+
+.vine-right {
+  right: -6px;
+  transform-origin: top right;
+  animation-delay: -3s;
+}
+
+@keyframes gentleVineBreeze {
+  0% { transform: rotate(-1.2deg); }
+  100% { transform: rotate(1.4deg); }
+}
+
+.vine-stem-path {
+  stroke-dasharray: 460;
+  stroke-dashoffset: 460;
+}
+
+.vine-tendril {
+  stroke-dasharray: 70;
+  stroke-dashoffset: 70;
+}
+
+.chapter-card.active .vine-stem-path {
+  animation: vineCreepDraw 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.chapter-card.active .vine-tendril {
+  animation: vineTendrilDraw 1.6s ease-out 1.1s forwards;
+}
+
+.chapter-card.active .vine-tendril.t2 {
+  animation-delay: 1.9s;
+}
+
+@keyframes vineCreepDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes vineTendrilDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.vine-leaf, .bloom-node, .bloom-bud {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.chapter-card.active .vine-leaf {
+  animation: leafSprout 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.chapter-card.active .vl1 { animation-delay: 0.45s; }
+.chapter-card.active .vl2 { animation-delay: 1.05s; }
+.chapter-card.active .vl3 { animation-delay: 1.75s; }
+.chapter-card.active .vl4 { animation-delay: 2.35s; }
+
+.chapter-card.active .bloom-node {
+  animation: flowerBloomUnfurl 1.2s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+}
+
+.chapter-card.active .bloom-1 { animation-delay: 0.5s; }
+.chapter-card.active .bloom-2 { animation-delay: 1.05s; }
+.chapter-card.active .bloom-3 { animation-delay: 1.55s; }
+.chapter-card.active .bloom-4 { animation-delay: 2.1s; }
+
+.chapter-card.active .bloom-bud {
+  animation: budGrowIn 1s ease-out forwards;
+}
+
+.chapter-card.active .bud-1 { animation-delay: 2.55s; }
+.chapter-card.active .bud-2 { animation-delay: 2.95s; }
+
+@keyframes leafSprout {
+  0% { opacity: 0; transform: scale(0.1); }
+  100% { opacity: 0.92; transform: scale(1); }
+}
+
+@keyframes flowerBloomUnfurl {
+  0% { opacity: 0; transform: scale(0.12) rotate(-22deg); }
+  70% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes budGrowIn {
+  0% { opacity: 0; transform: scale(0.2); }
+  100% { opacity: 0.95; transform: scale(1); }
 }
 
 .soft-drifting-petals {
@@ -1323,133 +1462,103 @@ html, body {
   position: absolute;
   top: -10px;
   width: 8px;
-  height: 12px;
-  background: radial-gradient(circle, #fce4ec 0%, #f48fb1 80%);
+  height: 11px;
+  background: radial-gradient(circle, #fff1f2 0%, #f472b6 85%);
   border-radius: 50% 50% 40% 60%;
   opacity: 0.75;
-  animation: softPetalDrift 6s linear infinite;
+  animation: softPetalDrift 6.5s linear infinite;
 }
 
-.sp1 { left: 15%; animation-duration: 5.5s; animation-delay: 0s; }
-.sp2 { left: 50%; animation-duration: 7s; animation-delay: 2.2s; }
-.sp3 { left: 82%; animation-duration: 6.2s; animation-delay: 1.1s; }
+.sp1 { left: 16%; animation-duration: 5.8s; animation-delay: 0s; }
+.sp2 { left: 48%; animation-duration: 7.2s; animation-delay: 2.2s; }
+.sp3 { left: 78%; animation-duration: 6.3s; animation-delay: 1.1s; }
+.sp4 { left: 32%; animation-duration: 6.8s; animation-delay: 3.4s; }
 
 @keyframes softPetalDrift {
   0% { transform: translateY(0) rotate(0deg); opacity: 0; }
   15% { opacity: 0.85; }
   85% { opacity: 0.8; }
-  100% { transform: translateY(420px) rotate(320deg); opacity: 0; }
+  100% { transform: translateY(440px) rotate(320deg); opacity: 0; }
 }
 
-/* 10. Reception: Gilded Hall Cascading Crystal Chandeliers & Gilded Palace Arch */
-.gilded-arch-backdrop {
+/* 10. Reception: Twin Ornate Antique Gold Crystal Chandeliers & Opulent Shimmer */
+.grand-chandeliers-pair {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 120px;
-  pointer-events: none;
-  opacity: 0.85;
-}
-
-.gilded-arch-svg {
-  width: 100%;
-  height: 100%;
-}
-
-.chandeliers-row {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 140px;
   display: flex;
-  justify-content: space-around;
-  align-items: flex-start;
-  padding: 0 14px;
-  z-index: 5;
+  justify-content: space-between;
+  padding: 0 18px;
+  pointer-events: none;
+  z-index: 4;
 }
 
-.chandelier-item {
+.grand-chandelier {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: relative;
-  animation: chandelierSway 4.8s ease-in-out infinite alternate;
   transform-origin: top center;
 }
 
-.chandelier-item.c-left { animation-delay: 0.6s; }
-.chandelier-item.c-center { animation-delay: 0s; transform: scale(1.15); }
-.chandelier-item.c-right { animation-delay: 1.2s; }
-
-@keyframes chandelierSway {
-  0% { transform: rotate(-2.5deg); }
-  100% { transform: rotate(2.5deg); }
+.chapter-card.active .gc-left {
+  animation: chandelierDampedDrop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, chandelierSuspendedDrift 5.5s ease-in-out 2.4s infinite alternate;
 }
 
-.chandelier-chain {
-  width: 1.5px;
-  height: 24px;
-  background: linear-gradient(180deg, #f7e096, #b88e28);
-}
-.chandelier-chain.grand { height: 32px; }
-
-.chandelier-crown {
-  width: 32px;
-  height: 9px;
-  background: linear-gradient(90deg, #b88e28, #fff4d0, #b88e28);
-  border-radius: 4px;
-  box-shadow: 0 0 12px rgba(229, 193, 88, 0.7);
-}
-.chandelier-crown.grand { width: 44px; height: 11px; }
-
-.chandelier-arms {
-  display: flex;
-  gap: 6px;
-  margin-top: 3px;
-}
-.chandelier-arms.grand { gap: 5px; }
-
-.crystal-bulb {
-  width: 5px;
-  height: 9px;
-  background: #ffffff;
-  border-radius: 50% 50% 30% 30%;
-  box-shadow: 0 0 12px #fff4a3, 0 0 20px rgba(229, 193, 88, 0.85);
-  animation: crystalSparkle 2.2s ease-in-out infinite alternate;
+.chapter-card.active .gc-right {
+  animation: chandelierDampedDrop 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both, chandelierSuspendedDrift 6.2s ease-in-out 2.75s infinite alternate-reverse;
 }
 
-.crystal-pendants {
-  width: 22px;
-  height: 18px;
-  border-left: 2px solid rgba(255, 244, 208, 0.7);
-  border-right: 2px solid rgba(255, 244, 208, 0.7);
-  border-bottom: 2px solid rgba(255, 244, 208, 0.7);
-  border-radius: 0 0 10px 10px;
-  margin-top: 2px;
+@keyframes chandelierDampedDrop {
+  0% { transform: translateY(-28px) scale(0.95); opacity: 0; }
+  45% { transform: translateY(6px) scale(1.01); opacity: 1; }
+  75% { transform: translateY(-2px) scale(1); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 }
-.crystal-pendants.grand { width: 30px; height: 24px; }
 
-.chandelier-flare-glow {
+@keyframes chandelierSuspendedDrift {
+  0% { transform: translateY(0) rotate(-1.2deg); }
+  100% { transform: translateY(4px) rotate(1.2deg); }
+}
+
+.gc-chain {
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(180deg, #fff4d0, #b88e28);
+}
+
+.antique-chandelier-svg {
+  width: 102px;
+  height: 92px;
+  filter: drop-shadow(0 6px 16px rgba(229, 193, 88, 0.45));
+}
+
+.ch-flame {
+  animation: crystalCandleFlicker 1.9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes crystalCandleFlicker {
+  0% { opacity: 0.78; transform: scaleY(0.92); }
+  100% { opacity: 1; transform: scaleY(1.12); }
+}
+
+.gc-shimmer-aura {
   position: absolute;
   top: 24px;
-  width: 76px;
-  height: 76px;
+  width: 112px;
+  height: 96px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 240, 180, 0.45) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(255, 240, 175, 0.32) 0%, transparent 68%);
   animation: flarePulse 2.8s ease-in-out infinite alternate;
-}
-.chandelier-flare-glow.grand { width: 94px; height: 94px; }
-
-@keyframes crystalSparkle {
-  0% { opacity: 0.7; transform: scale(0.9); }
-  100% { opacity: 1; transform: scale(1.18); filter: drop-shadow(0 0 8px #ffffff); }
+  z-index: -1;
 }
 
 @keyframes flarePulse {
-  0% { transform: scale(0.85); opacity: 0.5; }
-  100% { transform: scale(1.25); opacity: 0.9; }
+  0% { transform: scale(0.88); opacity: 0.48; }
+  100% { transform: scale(1.18); opacity: 0.92; }
 }
 
 .chandelier-sparkles {
@@ -1460,18 +1569,44 @@ html, body {
 
 .sparkle-crystal {
   position: absolute;
-  color: #FFF9C4;
-  font-size: 0.75rem;
-  animation: crystalTwinkle 2s ease-in-out infinite alternate;
+  color: #FFFDF0;
+  font-size: 0.85rem;
+  text-shadow: 0 0 10px rgba(255, 244, 180, 0.95);
+  animation: crystalTwinkle 2.1s ease-in-out infinite alternate;
 }
 
-.sc1 { top: 75px; left: 22%; animation-delay: 0.2s; }
-.sc2 { top: 90px; left: 52%; animation-delay: 0.8s; }
-.sc3 { top: 75px; left: 78%; animation-delay: 1.4s; }
+.sc1 { top: 68px; left: 18%; animation-delay: 0.1s; }
+.sc2 { top: 82px; left: 48%; animation-delay: 0.7s; }
+.sc3 { top: 68px; right: 18%; animation-delay: 1.3s; }
+.sc4 { top: 104px; left: 32%; animation-delay: 1.8s; font-size: 0.65rem; }
 
 @keyframes crystalTwinkle {
-  0% { opacity: 0.2; transform: scale(0.7); }
-  100% { opacity: 1; transform: scale(1.3); }
+  0% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1.3) rotate(18deg); }
+}
+
+.crystal-particle {
+  position: absolute;
+  top: 46px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #FFFCE8;
+  box-shadow: 0 0 8px #E5C158, 0 0 4px #FFFFFF;
+  animation: crystalParticleDrift 4.8s linear infinite;
+}
+
+.cp1 { left: 16%; animation-delay: 0s; }
+.cp2 { left: 28%; animation-delay: 1.2s; }
+.cp3 { left: 50%; animation-delay: 2.1s; }
+.cp4 { left: 72%; animation-delay: 0.8s; }
+.cp5 { left: 84%; animation-delay: 2.9s; }
+
+@keyframes crystalParticleDrift {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.7; }
+  100% { transform: translateY(290px) scale(0.4); opacity: 0; }
 }
 
 /* Carousel Navigation Controls */
@@ -1584,7 +1719,8 @@ html, body {
 
 .countdown-num {
   font-family: var(--font-heading);
-  font-size: 1.45rem;
+  font-size: 1.38rem;
+  font-variant-numeric: tabular-nums;
   color: #FFFFFF;
   font-weight: 700;
   line-height: 1;
@@ -1830,4 +1966,120 @@ html, body {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ==========================================================================
+   CALENDAR OPTIONS MODAL (MDT 3-Event .ics & Google Calendar)
+   ========================================================================== */
+
+.calendar-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: rgba(2, 10, 7, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.calendar-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 20px 22px;
+  text-align: center;
+}
+
+.calendar-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(229, 193, 88, 0.12);
+  border: 1px solid rgba(229, 193, 88, 0.35);
+  color: var(--color-gold-light);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendar-modal-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  letter-spacing: 2.5px;
+  color: var(--color-gold);
+  margin-bottom: 6px;
+}
+
+.calendar-modal-title {
+  font-family: var(--font-heading);
+  font-size: 1.28rem;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.calendar-modal-sub {
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+}
+
+.calendar-ics-btn {
+  width: 100%;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  padding: 12px 14px;
+}
+
+.calendar-divider-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0 12px;
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  letter-spacing: 1.6px;
+  color: var(--color-gold);
+}
+
+.google-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.google-event-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(4, 22, 16, 0.85);
+  border: 1px solid rgba(229, 193, 88, 0.28);
+  text-decoration: none;
+  color: var(--color-text-bright);
+  transition: all 0.25s ease;
+}
+
+.google-event-btn:hover {
+  border-color: var(--color-gold);
+  background: rgba(229, 193, 88, 0.16);
+}
+
+.ge-title {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  letter-spacing: 1px;
+  color: var(--color-gold-light);
+}
+
+.ge-time {
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  color: var(--color-text-muted);
 }
