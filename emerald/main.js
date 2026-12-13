@@ -5,11 +5,9 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // Element References
-  const posterImg = document.getElementById('doorPoster');
-  const video = document.getElementById('doorVideo');
-  const staticCanvas = document.getElementById('staticFrameCanvas');
-  const canvasCtx = staticCanvas ? staticCanvas.getContext('2d') : null;
-  
+  const mediaStage = document.getElementById('mediaStage');
+  const doorArtboard = document.getElementById('doorArtboard');
+  const doors3DScene = document.getElementById('doors3DScene');
   const tapOverlay = document.getElementById('tapOverlay');
   const invitationOverlay = document.getElementById('invitationOverlay');
   const contentScrollable = document.getElementById('contentScrollable');
@@ -125,71 +123,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initFloatingLanterns();
 
-  // --- Capture Final Video Frame for 100% Static Hold ---
-  function freezeFinalFrame() {
-    if (video && staticCanvas && canvasCtx && video.videoWidth && video.videoHeight) {
-      staticCanvas.width = video.videoWidth;
-      staticCanvas.height = video.videoHeight;
-      canvasCtx.drawImage(video, 0, 0, staticCanvas.width, staticCanvas.height);
-      staticCanvas.classList.add('active');
-      video.pause();
-    }
+  let revealTimeoutId = null;
+
+  // --- Keep Door Frame & Arched Door Leaves Locked in Pixel Sync ---
+  function syncDoorArtboard() {
+    if (!mediaStage || !doorArtboard) return;
+    const stageW = mediaStage.clientWidth || window.innerWidth;
+    const stageH = mediaStage.clientHeight || window.innerHeight;
+    const scale = Math.max(stageW / 941, stageH / 1672);
+    doorArtboard.style.width = `${Math.ceil(941 * scale)}px`;
+    doorArtboard.style.height = `${Math.ceil(1672 * scale)}px`;
   }
 
-  // --- Door Opening Interaction Handler (Lanterns Rise Up + Video Opens) ---
+  syncDoorArtboard();
+  window.addEventListener('resize', syncDoorArtboard);
+
+  // --- Door Opening Interaction (Strict Outward Swing + Staggered Rising Lanterns) ---
   function openDoorInvitation() {
     if (isPlaying || hasOpened) return;
-    
+
     isPlaying = true;
     initAudioContext();
     playBackgroundMusic();
     playAuspiciousChime();
 
     if (tapOverlay) tapOverlay.classList.add('fade-out');
-    if (posterImg) posterImg.classList.add('fade-out');
-    if (staticCanvas) staticCanvas.classList.remove('active');
 
-    // Lanterns slowly rise up the screen as the door opens
+    // 1. Emerald arch doors swing OUTWARDS smoothly towards viewer
+    if (doorArtboard) doorArtboard.classList.add('doors-open');
+    if (doors3DScene) doors3DScene.classList.add('doors-open');
+
+    // 2. Staggered lanterns rise up the screen from open portal
     if (lanternsContainer) {
       lanternsContainer.classList.add('rising');
     }
-    
-    if (video) {
-      video.currentTime = 0;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Autoplay fallback
-          revealInvitationContent();
-        });
-      }
-    } else {
+
+    // 3. Smoothly reveal wedding story while lanterns ascend
+    if (revealTimeoutId) clearTimeout(revealTimeoutId);
+    revealTimeoutId = setTimeout(() => {
       revealInvitationContent();
-    }
+    }, 1850);
   }
 
   if (tapOverlay) {
     tapOverlay.addEventListener('click', openDoorInvitation);
   }
 
-  if (video) {
-    video.addEventListener('timeupdate', () => {
-      if (!hasOpened && (video.currentTime >= 5.8 || video.ended)) {
-        revealInvitationContent();
-      }
-    });
-
-    video.addEventListener('ended', () => {
-      freezeFinalFrame();
-      if (!hasOpened) {
-        revealInvitationContent();
-      }
-    });
-  }
-
   // --- Helper: Reveal Invitation Content ---
   function revealInvitationContent() {
-    freezeFinalFrame();
     hasOpened = true;
     isPlaying = false;
 
@@ -200,7 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     playBackgroundMusic();
-    initRajmahalPetals();
 
     setTimeout(() => {
       initScratchCanvas();
@@ -209,6 +189,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Replay Opening Experience ---
   function resetAndReplay() {
+    if (revealTimeoutId) {
+      clearTimeout(revealTimeoutId);
+      revealTimeoutId = null;
+    }
     hasOpened = false;
     isPlaying = false;
     hasScratchedCleared = false;
@@ -216,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (invitationOverlay) {
       invitationOverlay.classList.remove('revealed');
       setTimeout(() => {
-        invitationOverlay.classList.add('hidden');
+        if (!hasOpened) invitationOverlay.classList.add('hidden');
       }, 500);
     }
 
@@ -224,18 +208,13 @@ document.addEventListener('DOMContentLoaded', () => {
       contentScrollable.scrollTop = 0;
     }
 
-    if (staticCanvas) staticCanvas.classList.remove('active');
-    if (posterImg) posterImg.classList.remove('fade-out');
+    if (doorArtboard) doorArtboard.classList.remove('doors-open');
+    if (doors3DScene) doors3DScene.classList.remove('doors-open');
     if (tapOverlay) tapOverlay.classList.remove('fade-out');
 
     if (lanternsContainer) {
       lanternsContainer.classList.remove('rising');
       initFloatingLanterns();
-    }
-
-    if (video) {
-      video.pause();
-      video.currentTime = 0;
     }
 
     if (scratchCanvas) {
@@ -255,46 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (quickRevealBtn) quickRevealBtn.style.display = 'block';
 
-    initRajmahalPetals();
     switchChapter(0);
-  }
-
-  // --- Rajmahal Floating Marigold & Rose Petals Engine ---
-  function initRajmahalPetals() {
-    const petalsContainer = document.getElementById('rajmahalPetals');
-    if (!petalsContainer) return;
-    petalsContainer.innerHTML = '';
-    const petalCount = 18;
-    for (let i = 0; i < petalCount; i++) {
-      const petal = document.createElement('div');
-      petal.className = 'marigold-petal';
-      const left = (Math.random() * 92 + 4).toFixed(1);
-      const size = (Math.random() * 10 + 10).toFixed(0);
-      const fallDuration = (Math.random() * 8 + 9).toFixed(1);
-      const swayDuration = (Math.random() * 2 + 2.2).toFixed(1);
-      const delay = (-(Math.random() * 15)).toFixed(1);
-      const isGolden = Math.random() > 0.4;
-
-      petal.style.left = `${left}%`;
-      petal.style.animationDuration = `${fallDuration}s`;
-      petal.style.animationDelay = `${delay}s`;
-
-      const inner = document.createElement('div');
-      inner.className = 'marigold-petal-inner';
-      inner.style.width = `${size}px`;
-      inner.style.height = `${(size * 1.35).toFixed(0)}px`;
-      inner.style.borderRadius = '60% 40% 55% 45%';
-      inner.style.background = isGolden 
-        ? 'linear-gradient(160deg, #ffd166 0%, #d9822b 75%)'
-        : 'linear-gradient(160deg, #f8bbd0 0%, #e91e63 75%)';
-      inner.style.boxShadow = isGolden 
-        ? '0 0 6px rgba(230, 140, 40, 0.45)'
-        : '0 0 6px rgba(233, 30, 99, 0.4)';
-      inner.style.animationDuration = `${swayDuration}s`;
-
-      petal.appendChild(inner);
-      petalsContainer.appendChild(petal);
-    }
   }
 
   if (replayBtn) replayBtn.addEventListener('click', resetAndReplay);
@@ -724,7 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'sangeet',
       gcalElId: 'gcalSangeet',
       summary: 'Sangeet - Jessica & Dwij Wedding',
-      description: 'Sagar, Vanessa, & Pratik invite you to share an evening of music and dancing in honor of Jessica & Dwij. Hotel Polaris - Generations Ballroom.',
+      description: 'Sagar, Vanessa, & Pratik invite you to share a joyful evening of music and dancing in honor of the upcoming wedding of their sister Jessica with Dwij. Hotel Polaris - Generations Ballroom.',
       location: `Hotel Polaris - Generations Ballroom, 8989 North Gate Blvd, Colorado Springs, CO 80921`,
       startLocal: '20270507T180000',
       endLocal: '20270507T230000'
@@ -733,7 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'ceremony',
       gcalElId: 'gcalCeremony',
       summary: 'Wedding Ceremony - Jessica & Dwij',
-      description: 'Jaan Aangman 9:30 AM MDT | Hast Melap 10:00 AM MDT. Bhadresh & Bhavna Patel invite you to celebrate the wedding ceremony of Jessica & Dwij. Hotel Polaris - Eagles Peak Event Lawn.',
+      description: 'Jaan Aagman 9:30 AM MDT • Hast Milap 10:00 AM MDT. Mr. Bhadresh & Mrs. Bhavna Patel invite you to celebrate the wedding ceremony of Jessica & Dwij. Hotel Polaris - Eagles Peak Event Lawn.',
       location: `Hotel Polaris - Eagles Peak Event Lawn, 8989 North Gate Blvd, Colorado Springs, CO 80921`,
       startLocal: '20270508T093000',
       endLocal: '20270508T133000'
@@ -742,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'reception',
       gcalElId: 'gcalReception',
       summary: 'Reception - Jessica & Dwij Wedding',
-      description: 'Cocktail Hour 6:00 PM MDT | Reception 7:00 PM MDT. Bhadresh & Bhavna Patel and Dilip & Urmi Patel invite you to dinner and dancing. Hotel Polaris - Generations Ballroom.',
+      description: 'Cocktail Hour 6:00 PM MDT • Reception 7:00 PM MDT. Mr. Bhadresh & Mrs. Bhavna Patel and Mr. Dilip & Mrs. Urmi Patel invite you to dinner and dancing. Hotel Polaris - Generations Ballroom.',
       location: `Hotel Polaris - Generations Ballroom, 8989 North Gate Blvd, Colorado Springs, CO 80921`,
       startLocal: '20270508T180000',
       endLocal: '20270508T235500'
