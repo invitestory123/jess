@@ -167,7 +167,7 @@ html, body {
 }
 
 /* ==========================================================================
-   1. MEDIA STAGE: 3D OUTWARD EMERALD ARCH DOORS + BOUGAINVILLEA + LANTERNS
+   1. MEDIA STAGE: EMERALD ARCH VIDEO OPENING + LANTERNS
    ========================================================================== */
 
 .media-stage {
@@ -180,125 +180,36 @@ html, body {
   background-color: #030d09;
 }
 
-.door-artboard {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 100%;
-}
-
-/* Portal behind doors (glows warmly as doors swing outwards) */
-.door-portal-backdrop {
+.door-media {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.portal-bougainvillea-bg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
-  filter: brightness(0.65) saturate(1.15);
+  object-position: center center;
 }
 
-.portal-golden-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 48%, rgba(255, 240, 185, 0.92) 0%, rgba(229, 193, 88, 0.45) 35%, rgba(4, 24, 17, 0.85) 75%);
-  opacity: 0;
-  transition: opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
-}
-
-.door-artboard.doors-open .portal-golden-glow {
+.poster-image {
+  z-index: 1;
   opacity: 1;
+  transition: opacity 0.5s ease;
 }
 
-/* Stationary Stone Arch & Bougainvillea Frame (Interior Aperture Cut Transparent) */
-.door-frame-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
+.poster-image.fade-out {
+  opacity: 0;
+}
+
+.video-player {
   z-index: 2;
-  pointer-events: none;
 }
 
-/* 3D Double Door Scene (Only the Emerald Door Leaves Swing OUTWARDS Towards Viewer) */
-.emerald-doors-3d-scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 4;
-  perspective: 1400px;
-  perspective-origin: center 50%;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.door-leaf-wrapper {
-  position: absolute;
-  top: 15.909%;
-  height: 70.813%;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-  transition:
-    transform 2.4s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.65s ease 1.75s,
-    filter 2.2s ease;
-}
-
-.door-left-leaf {
-  left: 21.892%;
-  width: 27.843%;
-  transform-origin: left center;
-  transform: rotateY(0deg);
-}
-
-.door-right-leaf {
-  left: 49.628%;
-  width: 28.374%;
-  transform-origin: right center;
-  transform: rotateY(0deg);
-}
-
-.door-leaf-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: fill;
-  backface-visibility: visible;
-}
-
-.door-leaf-sheen {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgba(255, 248, 220, 0.18) 50%, transparent 65%);
+.static-canvas {
+  z-index: 3;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 1s ease 0.2s;
+  transition: opacity 0.3s ease;
 }
 
-/* Strict OUTWARD 3D Swing Towards Viewer:
-   Left door swings negatively around left jamb; Right door swings positively around right jamb */
-.emerald-doors-3d-scene.doors-open .door-left-leaf {
-  transform: rotateY(-116deg) scale(1.06);
-  filter: drop-shadow(18px 8px 26px rgba(0, 0, 0, 0.55));
-  opacity: 0;
-}
-
-.emerald-doors-3d-scene.doors-open .door-right-leaf {
-  transform: rotateY(116deg) scale(1.06);
-  filter: drop-shadow(-18px 8px 26px rgba(0, 0, 0, 0.55));
-  opacity: 0;
-}
-
-.emerald-doors-3d-scene.doors-open .door-leaf-sheen {
+.static-canvas.active {
   opacity: 1;
 }
 
@@ -485,7 +396,7 @@ html, body {
 }
 
 /* ==========================================================================
-   2. UNIFIED BOUGAINVILLEA IMAGE BACKGROUND (Consistent throughout all sections)
+   2. LAST-FRAME COURTYARD BACKGROUND (Consistent throughout all sections)
    ========================================================================== */
 
 .invitation-overlay {
@@ -517,8 +428,7 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
-  transform: scale(1.02);
+  object-position: center center;
 }
 
 .bougainvillea-bg-tint {
@@ -527,11 +437,9 @@ html, body {
   background: linear-gradient(
     180deg,
     rgba(3, 15, 11, 0.36) 0%,
-    rgba(4, 18, 13, 0.58) 42%,
-    rgba(3, 14, 10, 0.72) 100%
+    rgba(4, 18, 13, 0.50) 42%,
+    rgba(3, 14, 10, 0.64) 100%
   );
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
 }
 
 /* Confetti Particle Canvas */

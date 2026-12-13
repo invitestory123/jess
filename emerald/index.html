@@ -40,9 +40,8 @@
   
   <!-- Critical Asset Preloading for Instant Render -->
   <link rel="preload" href="./assets/doors/1.avif" as="image" type="image/avif" fetchpriority="high">
-  <link rel="preload" href="./assets/door_frame_overlay.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="preload" href="./assets/door_leaf_left.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="preload" href="./assets/door_leaf_right.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preload" href="./assets/doors/1.mp4" as="video" type="video/mp4">
+  <link rel="preload" href="./assets/door_last_frame.webp" as="image" type="image/webp">
 
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -74,30 +73,18 @@
   <main class="invitation-wrapper">
     <div class="invitation-card-container" id="invitationContainer">
       
-      <!-- 1. Media Stage: Emerald Arch with Bougainvillea (Doors Open OUTWARDS + Rising Lanterns) -->
+      <!-- 1. Media Stage: Emerald Arch Video Opening + Lanterns -->
       <div class="media-stage" id="mediaStage">
-        <div class="door-artboard" id="doorArtboard">
-          <!-- Radiant Courtyard / Bougainvillea Portal Behind Doorway -->
-          <div class="door-portal-backdrop" id="doorPortalBackdrop">
-            <img src="./assets/doors/1.avif" alt="" class="portal-bougainvillea-bg" aria-hidden="true">
-            <div class="portal-golden-glow"></div>
-          </div>
-
-          <!-- Stationary Stone Arch, Bougainvillea Canopy & Wall Lanterns (Aperture Cut Transparent) -->
-          <img src="./assets/door_frame_overlay.webp" alt="Emerald Arch with Bougainvillea" class="door-frame-overlay" fetchpriority="high" decoding="async">
-
-          <!-- 3D Outward-Swinging Emerald Door Leaves -->
-          <div class="emerald-doors-3d-scene" id="doors3DScene">
-            <div class="door-leaf-wrapper door-left-leaf" id="doorLeftLeaf">
-              <img src="./assets/door_leaf_left.webp" alt="" class="door-leaf-img" draggable="false">
-              <div class="door-leaf-sheen"></div>
-            </div>
-            <div class="door-leaf-wrapper door-right-leaf" id="doorRightLeaf">
-              <img src="./assets/door_leaf_right.webp" alt="" class="door-leaf-img" draggable="false">
-              <div class="door-leaf-sheen"></div>
-            </div>
-          </div>
-        </div>
+        <!-- High-res Static Poster Image (Emerald Arch) -->
+        <img id="doorPoster" src="./assets/doors/1.avif" alt="Emerald Arch with Bougainvillea" class="door-media poster-image active" fetchpriority="high" decoding="async">
+        
+        <!-- Video Layer for physical opening animation -->
+        <video id="doorVideo" class="door-media video-player" playsinline webkit-playsinline preload="auto" muted>
+          <source id="videoSource" src="./assets/doors/1.mp4" type="video/mp4">
+        </video>
+        
+        <!-- Freeze Frame Canvas for 100% static hold at video completion -->
+        <canvas id="staticFrameCanvas" class="door-media static-canvas"></canvas>
 
         <!-- Ambient Dust / Light Particle Overlay -->
         <div class="light-dust-particles" id="dustParticles"></div>
@@ -118,11 +105,11 @@
         </div>
       </div>
 
-      <!-- 2. UNIFIED BOUGAINVILLEA BACKGROUND THEME (Stays the Bougainvillea image throughout all sections) -->
+      <!-- 2. LAST-FRAME COURTYARD BACKGROUND THEME (Remains persistent throughout all sections) -->
       <div class="invitation-overlay bougainvillea-theme hidden" id="invitationOverlay">
-        <!-- Fixed Bougainvillea Image Background Layer -->
+        <!-- Fixed Last Frame Courtyard Image Background Layer -->
         <div class="bougainvillea-persistent-bg" aria-hidden="true">
-          <img src="./assets/doors/1.avif" alt="" class="bougainvillea-bg-img">
+          <img src="./assets/door_last_frame.webp" alt="" class="bougainvillea-bg-img">
           <div class="bougainvillea-bg-tint"></div>
         </div>
 

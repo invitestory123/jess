@@ -5,9 +5,11 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // Element References
-  const mediaStage = document.getElementById('mediaStage');
-  const doorArtboard = document.getElementById('doorArtboard');
-  const doors3DScene = document.getElementById('doors3DScene');
+  const posterImg = document.getElementById('doorPoster');
+  const video = document.getElementById('doorVideo');
+  const staticCanvas = document.getElementById('staticFrameCanvas');
+  const canvasCtx = staticCanvas ? staticCanvas.getContext('2d') : null;
+
   const tapOverlay = document.getElementById('tapOverlay');
   const invitationOverlay = document.getElementById('invitationOverlay');
   const contentScrollable = document.getElementById('contentScrollable');
@@ -123,22 +125,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initFloatingLanterns();
 
-  let revealTimeoutId = null;
-
-  // --- Keep Door Frame & Arched Door Leaves Locked in Pixel Sync ---
-  function syncDoorArtboard() {
-    if (!mediaStage || !doorArtboard) return;
-    const stageW = mediaStage.clientWidth || window.innerWidth;
-    const stageH = mediaStage.clientHeight || window.innerHeight;
-    const scale = Math.max(stageW / 941, stageH / 1672);
-    doorArtboard.style.width = `${Math.ceil(941 * scale)}px`;
-    doorArtboard.style.height = `${Math.ceil(1672 * scale)}px`;
+  // --- Capture Final Video Frame for 100% Static Hold ---
+  function freezeFinalFrame() {
+    if (video && staticCanvas && canvasCtx && video.videoWidth && video.videoHeight) {
+      staticCanvas.width = video.videoWidth;
+      staticCanvas.height = video.videoHeight;
+      canvasCtx.drawImage(video, 0, 0, staticCanvas.width, staticCanvas.height);
+      staticCanvas.classList.add('active');
+      video.pause();
+    }
   }
 
-  syncDoorArtboard();
-  window.addEventListener('resize', syncDoorArtboard);
-
-  // --- Door Opening Interaction (Strict Outward Swing + Staggered Rising Lanterns) ---
+  // --- Door Opening Interaction Handler (Lanterns Rise Up + Video Opens) ---
   function openDoorInvitation() {
     if (isPlaying || hasOpened) return;
 
@@ -148,25 +146,45 @@ document.addEventListener('DOMContentLoaded', () => {
     playAuspiciousChime();
 
     if (tapOverlay) tapOverlay.classList.add('fade-out');
+    if (posterImg) posterImg.classList.add('fade-out');
+    if (staticCanvas) staticCanvas.classList.remove('active');
 
-    // 1. Emerald arch doors swing OUTWARDS smoothly towards viewer
-    if (doorArtboard) doorArtboard.classList.add('doors-open');
-    if (doors3DScene) doors3DScene.classList.add('doors-open');
-
-    // 2. Staggered lanterns rise up the screen from open portal
+    // Lanterns slowly rise up the screen as the door opens
     if (lanternsContainer) {
       lanternsContainer.classList.add('rising');
     }
 
-    // 3. Smoothly reveal wedding story while lanterns ascend
-    if (revealTimeoutId) clearTimeout(revealTimeoutId);
-    revealTimeoutId = setTimeout(() => {
+    if (video) {
+      video.currentTime = 0;
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          revealInvitationContent();
+        });
+      }
+    } else {
       revealInvitationContent();
-    }, 1850);
+    }
   }
 
   if (tapOverlay) {
     tapOverlay.addEventListener('click', openDoorInvitation);
+  }
+
+  if (video) {
+    // Reveal smoothly once camera walks through doors into courtyard (~8.6s) while video continues to its final frame
+    video.addEventListener('timeupdate', () => {
+      if (!hasOpened && (video.currentTime >= 8.6 || video.ended)) {
+        revealInvitationContent();
+      }
+    });
+
+    video.addEventListener('ended', () => {
+      freezeFinalFrame();
+      if (!hasOpened) {
+        revealInvitationContent();
+      }
+    });
   }
 
   // --- Helper: Reveal Invitation Content ---
@@ -189,10 +207,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Replay Opening Experience ---
   function resetAndReplay() {
-    if (revealTimeoutId) {
-      clearTimeout(revealTimeoutId);
-      revealTimeoutId = null;
-    }
     hasOpened = false;
     isPlaying = false;
     hasScratchedCleared = false;
@@ -208,13 +222,18 @@ document.addEventListener('DOMContentLoaded', () => {
       contentScrollable.scrollTop = 0;
     }
 
-    if (doorArtboard) doorArtboard.classList.remove('doors-open');
-    if (doors3DScene) doors3DScene.classList.remove('doors-open');
+    if (staticCanvas) staticCanvas.classList.remove('active');
+    if (posterImg) posterImg.classList.remove('fade-out');
     if (tapOverlay) tapOverlay.classList.remove('fade-out');
 
     if (lanternsContainer) {
       lanternsContainer.classList.remove('rising');
       initFloatingLanterns();
+    }
+
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
     }
 
     if (scratchCanvas) {
