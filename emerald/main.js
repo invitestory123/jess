@@ -86,37 +86,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- 1. Staggered Floating Sky Lanterns Engine ---
+  // --- 1. Smooth GPU-Composited Floating Sky Lanterns Engine ---
   function initFloatingLanterns() {
     if (!lanternsContainer) return;
 
     lanternsContainer.innerHTML = '';
-    const lanternCount = 24;
+    const lanternCount = 18;
     const depthTiers = ['depth-far', 'depth-far', 'depth-mid', 'depth-mid', 'depth-near'];
 
     for (let i = 0; i < lanternCount; i++) {
       const lantern = document.createElement('div');
-      const depthClass = depthTiers[Math.floor(Math.random() * depthTiers.length)];
+      const depthClass = depthTiers[i % depthTiers.length];
       lantern.className = `sky-lantern-item ${depthClass}`;
 
-      const leftPos = ((i / lanternCount) * 86 + 5 + (Math.random() * 6 - 3)).toFixed(1);
-      const riseDuration = (4.4 + Math.random() * 2.4).toFixed(2);
-      // Stagger launch across multiple graceful waves (0.0s to 3.8s)
-      const riseDelay = ((i * 0.14) + Math.random() * 0.45).toFixed(2);
-      const swayX = ((Math.random() > 0.5 ? 1 : -1) * (Math.random() * 16 + 8)).toFixed(0);
-      const rotDeg = (Math.random() * 6 - 3).toFixed(1);
+      const leftPos = ((i / lanternCount) * 86 + 6 + (Math.random() * 4 - 2)).toFixed(1);
+      const riseDuration = (6.4 + Math.random() * 2.4).toFixed(2);
+      // Graceful staggered launch across the opening window (0.0s to 3.4s)
+      const riseDelay = (i * 0.18 + Math.random() * 0.25).toFixed(2);
+      const swayX = ((i % 2 === 0 ? 1 : -1) * (Math.random() * 10 + 8)).toFixed(0);
+      const swayDuration = (2.8 + Math.random() * 1.4).toFixed(2);
+      const swayDelay = (-(Math.random() * 2)).toFixed(2);
+      const rotDeg = (Math.random() * 4 + 1).toFixed(1);
 
       lantern.style.left = `${leftPos}%`;
       lantern.style.setProperty('--rise-duration', `${riseDuration}s`);
       lantern.style.setProperty('--rise-delay', `${riseDelay}s`);
       lantern.style.setProperty('--sway-x', `${swayX}px`);
+      lantern.style.setProperty('--sway-duration', `${swayDuration}s`);
+      lantern.style.setProperty('--sway-delay', `${swayDelay}s`);
       lantern.style.setProperty('--rot-deg', `${rotDeg}deg`);
 
       lantern.innerHTML = `
-        <div class="lantern-paper">
-          <div class="lantern-core-flame"></div>
+        <div class="lantern-sway-wrap">
+          <div class="lantern-paper">
+            <div class="lantern-core-flame"></div>
+          </div>
+          <div class="lantern-tassel"></div>
         </div>
-        <div class="lantern-tassel"></div>
       `;
 
       lanternsContainer.appendChild(lantern);
