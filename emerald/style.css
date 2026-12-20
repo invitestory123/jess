@@ -945,9 +945,9 @@ body {
 }
 
 .card-ceremony .chapter-card-inner {
-  padding-top: 96px;
-  padding-left: 26px;
-  padding-right: 26px;
+  padding-top: 84px;
+  padding-left: 18px;
+  padding-right: 18px;
 }
 
 .card-reception .chapter-card-inner {
@@ -1081,8 +1081,9 @@ body {
 
 .event-rituals-line {
   font-family: var(--font-sans);
-  font-size: 0.7rem;
-  letter-spacing: 1px;
+  font-size: clamp(0.6rem, 2.7vw, 0.72rem);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
   color: var(--color-gold);
   margin-bottom: 3px;
 }
@@ -1234,12 +1235,12 @@ body {
 
 .venue-card-badge {
   font-family: var(--font-heading);
-  font-size: 0.65rem;
+  font-size: 0.94rem;
   letter-spacing: 3px;
-  color: var(--color-gold);
+  color: var(--color-gold-light);
   font-weight: 700;
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .venue-name {
@@ -1318,9 +1319,9 @@ body {
 
 .accommodations-heading {
   font-family: var(--font-heading);
-  font-size: 0.68rem;
-  letter-spacing: 3px;
-  color: var(--color-gold);
+  font-size: 0.94rem;
+  letter-spacing: 2.5px;
+  color: var(--color-gold-light);
   font-weight: 700;
   text-transform: uppercase;
   margin-bottom: 8px;
